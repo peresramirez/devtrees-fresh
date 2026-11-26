@@ -1,4 +1,13 @@
 // Books contract.
 // Book = {id: string, title: string, author: string, read: boolean}
 // Pure functions only: take a book array, return a new one. No DOM, no storage, no mutation.
-export {};
+// addBook(books, {title, author}) -> {books} (new book first, unread) | {error} (message to show)
+
+export function addBook(books, input) {
+  const title = String((input && input.title) ?? "").trim();
+  const author = String((input && input.author) ?? "").trim();
+  if (!title) return { error: "Please enter a title." };
+  if (!author) return { error: "Please enter an author." };
+  const book = { id: crypto.randomUUID(), title, author, read: false };
+  return { books: [book, ...books] };
+}
