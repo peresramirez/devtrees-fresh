@@ -4,6 +4,7 @@
 // update(fn) is the only way to change the books: state.books = fn(state.books), save, redraw.
 import { renderApp } from "./render.js";
 import { addBook, toggleRead, removeBook } from "./books.js";
+import { filterForNewBook } from "./filter.js";
 import { loadBooks, saveBooks } from "./storage.js";
 
 const state = { books: [], filter: "all" };
@@ -94,7 +95,14 @@ root.form.addEventListener("submit", (event) => {
     renderApp(document, root, state, result.error);
     return;
   }
+  const nextFilter = filterForNewBook(state.filter, result.books[0]);
+  const switched = nextFilter !== state.filter;
+  state.filter = nextFilter;
   update(() => result.books);
+  if (switched && !status) {
+    status = `Showing All: "${result.books[0].title}" is unread, so the Read filter would hide it.`;
+    renderApp(document, root, state, status);
+  }
   form.reset();
   form.elements.title.focus();
 });
