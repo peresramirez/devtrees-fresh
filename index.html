@@ -9,7 +9,13 @@
 <body>
   <h1>Reading list</h1>
   <main>
-    <form id="add-form"></form>
+    <form id="add-form">
+      <label for="title">Title</label>
+      <input id="title" name="title" type="text" autocomplete="off">
+      <label for="author">Author</label>
+      <input id="author" name="author" type="text" autocomplete="off">
+      <button type="submit">Add</button>
+    </form>
     <div id="filters"></div>
     <p id="status" aria-live="polite"></p>
     <ul id="book-list"></ul>

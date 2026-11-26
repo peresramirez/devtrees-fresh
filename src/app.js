@@ -1,9 +1,14 @@
 // App contract.
 // The only file that touches `document` and `window.localStorage`; it passes them to the
 // other modules. No test imports it. State: {books: Book[], filter: "all" | "read" | "unread"}.
+// update(fn) is the only way to change the books: state.books = fn(state.books), save, redraw.
 import { renderApp } from "./render.js";
+import { addBook } from "./books.js";
+import { loadBooks, saveBooks } from "./storage.js";
 
 const state = { books: [], filter: "all" };
+let status = "";
+let locked = ""; // set when saved data is unreadable: nothing is saved over it
 
 const root = {
   form: document.getElementById("add-form"),
@@ -12,4 +17,54 @@ const root = {
   list: document.getElementById("book-list"),
 };
 
-renderApp(document, root, state);
+function update(fn) {
+  state.books = fn(state.books);
+  if (locked) {
+    status = `Not saved: ${locked} The saved data was left as it was.`;
+  } else {
+    const result = saveBooks(window.localStorage, state.books);
+    status = result.ok ? "" : `Not saved: ${result.error}`;
+  }
+  renderApp(document, root, state, status);
+}
+
+const actions = {
+  // one branch per list action: "toggle-read" (#4), "remove" (#6)
+};
+
+root.list.addEventListener("click", (event) => {
+  const control = event.target.closest("[data-action]");
+  const row = event.target.closest("li[data-id]");
+  if (!control || !row) return;
+  const handler = actions[control.dataset.action];
+  if (handler) handler(row.dataset.id);
+});
+
+root.form.addEventListener("submit", (event) => {
+  event.preventDefault();
+  const form = event.currentTarget;
+  const result = addBook(state.books, {
+    title: form.elements.title.value,
+    author: form.elements.author.value,
+  });
+  if (result.error) {
+    renderApp(document, root, state, result.error);
+    return;
+  }
+  update(() => result.books);
+  form.reset();
+  form.elements.title.focus();
+});
+
+let loaded;
+try {
+  loaded = loadBooks(window.localStorage);
+} catch (err) {
+  loaded = { books: [], problem: `Saved books are unavailable (${err.message}).` };
+}
+state.books = loaded.books;
+if (loaded.problem) {
+  locked = loaded.problem;
+  status = `${loaded.problem} Nothing will be saved until it is cleared.`;
+}
+renderApp(document, root, state, status);

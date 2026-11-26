@@ -11,8 +11,17 @@ body {
 :focus-visible { outline: 3px solid #1a56db; outline-offset: 2px; }
 
 /* form */
+#add-form { display: grid; gap: 0.25rem; margin-bottom: 1rem; }
+#add-form label { font-weight: 600; }
+#add-form input { font: inherit; padding: 0.5rem; width: 100%; }
+#add-form button { font: inherit; padding: 0.5rem 1rem; margin-top: 0.5rem; justify-self: start; }
+#status { min-height: 1.5em; }
 
 /* list row */
+#book-list { list-style: none; margin: 0; padding: 0; }
+#book-list li { padding: 0.5rem 0; border-bottom: 1px solid #ccc; display: flex; flex-wrap: wrap; gap: 0.25rem 0.75rem; }
+#book-list .book-title { font-weight: 600; }
+#book-list .empty { color: #555; }
 
 /* list row: read toggle */
 
