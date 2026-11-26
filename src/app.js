@@ -53,6 +53,15 @@ root.list.addEventListener("change", (event) => {
   if (control && row) actions["toggle-read"](row.dataset.id);
 });
 
+root.filters.addEventListener("click", (event) => {
+  const button = event.target.closest("[data-filter]");
+  if (!button) return;
+  state.filter = button.dataset.filter; // memory only: never saved
+  renderApp(document, root, state, status);
+  // the redraw replaced the buttons: put focus back on the pressed one
+  root.filters.querySelector(`[data-filter='${state.filter}']`)?.focus();
+});
+
 root.form.addEventListener("submit", (event) => {
   event.preventDefault();
   const form = event.currentTarget;
