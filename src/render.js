@@ -19,6 +19,17 @@ export function createReadToggle(doc, book) {
   return box;
 }
 
+// createRemoveButton(doc, book) -> the row's Remove button, named by the title, data-action "remove".
+export function createRemoveButton(doc, book) {
+  const button = doc.createElement("button");
+  button.type = "button";
+  button.className = "remove-button";
+  button.setAttribute("data-action", "remove");
+  button.setAttribute("aria-label", `Remove "${book.title}"`);
+  button.textContent = "Remove";
+  return button;
+}
+
 export function buildRow(doc, book) {
   const li = doc.createElement("li");
   li.setAttribute("data-id", book.id);
@@ -32,6 +43,7 @@ export function buildRow(doc, book) {
   author.textContent = book.author;
   li.append(author);
   li.append(createReadToggle(doc, book));
+  li.append(createRemoveButton(doc, book));
   return li;
 }
 
