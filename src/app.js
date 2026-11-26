@@ -3,7 +3,7 @@
 // other modules. No test imports it. State: {books: Book[], filter: "all" | "read" | "unread"}.
 // update(fn) is the only way to change the books: state.books = fn(state.books), save, redraw.
 import { renderApp } from "./render.js";
-import { addBook } from "./books.js";
+import { addBook, toggleRead } from "./books.js";
 import { loadBooks, saveBooks } from "./storage.js";
 
 const state = { books: [], filter: "all" };
@@ -29,15 +29,28 @@ function update(fn) {
 }
 
 const actions = {
-  // one branch per list action: "toggle-read" (#4), "remove" (#6)
+  // one branch per list action: "toggle-read" (#4, a change event), "remove" (#6, a click)
+  "toggle-read": (id) => {
+    update((books) => toggleRead(books, id));
+    // the redraw replaced the row: put focus back on the same book's checkbox, found by id
+    for (const li of root.list.querySelectorAll("li[data-id]")) {
+      if (li.dataset.id === id) li.querySelector("[data-action='toggle-read']")?.focus();
+    }
+  },
 };
 
 root.list.addEventListener("click", (event) => {
   const control = event.target.closest("[data-action]");
   const row = event.target.closest("li[data-id]");
-  if (!control || !row) return;
+  if (!control || !row || control.dataset.action === "toggle-read") return;
   const handler = actions[control.dataset.action];
   if (handler) handler(row.dataset.id);
+});
+
+root.list.addEventListener("change", (event) => {
+  const control = event.target.closest("[data-action='toggle-read']");
+  const row = event.target.closest("li[data-id]");
+  if (control && row) actions["toggle-read"](row.dataset.id);
 });
 
 root.form.addEventListener("submit", (event) => {

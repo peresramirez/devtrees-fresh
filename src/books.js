@@ -11,3 +11,8 @@ export function addBook(books, input) {
   const book = { id: crypto.randomUUID(), title, author, read: false };
   return { books: [book, ...books] };
 }
+
+// toggleRead(books, id) -> new list with that book's `read` flipped; an unknown id changes nothing
+export function toggleRead(books, id) {
+  return books.map((b) => (b.id === id ? { ...b, read: !b.read } : b));
+}
