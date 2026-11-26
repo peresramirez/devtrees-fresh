@@ -28,14 +28,30 @@ function update(fn) {
   renderApp(document, root, state, status);
 }
 
+// Put focus back after a redraw that may have removed the row `id` (a tick under a filter; #6 reuses it).
+// `rows` are the ids shown before the redraw, in order. The same book's checkbox if it is still there,
+// else the checkbox of the book now at its position (the last one if it was last), else the pressed filter.
+function restoreFocus(id, rows) {
+  const shown = [...root.list.querySelectorAll("li[data-id]")];
+  const byId = (bookId) => shown.find((li) => li.dataset.id === bookId);
+  let target = byId(id);
+  if (!target) {
+    const at = rows.indexOf(id);
+    for (const nextId of rows.slice(at + 1)) {
+      target = target || byId(nextId);
+    }
+    target = target || byId(rows.slice(0, at).reverse().find((bookId) => byId(bookId)));
+  }
+  const control = target?.querySelector("[data-action='toggle-read']");
+  (control || root.filters.querySelector("[aria-pressed='true']"))?.focus();
+}
+
 const actions = {
   // one branch per list action: "toggle-read" (#4, a change event), "remove" (#6, a click)
   "toggle-read": (id) => {
+    const rows = [...root.list.querySelectorAll("li[data-id]")].map((li) => li.dataset.id);
     update((books) => toggleRead(books, id));
-    // the redraw replaced the row: put focus back on the same book's checkbox, found by id
-    for (const li of root.list.querySelectorAll("li[data-id]")) {
-      if (li.dataset.id === id) li.querySelector("[data-action='toggle-read']")?.focus();
-    }
+    restoreFocus(id, rows);
   },
 };
 
@@ -51,6 +67,15 @@ root.list.addEventListener("change", (event) => {
   const control = event.target.closest("[data-action='toggle-read']");
   const row = event.target.closest("li[data-id]");
   if (control && row) actions["toggle-read"](row.dataset.id);
+});
+
+root.filters.addEventListener("click", (event) => {
+  const button = event.target.closest("[data-filter]");
+  if (!button) return;
+  state.filter = button.dataset.filter; // memory only: never saved
+  renderApp(document, root, state, status);
+  // the redraw replaced the buttons: put focus back on the pressed one
+  root.filters.querySelector(`[data-filter='${state.filter}']`)?.focus();
 });
 
 root.form.addEventListener("submit", (event) => {
