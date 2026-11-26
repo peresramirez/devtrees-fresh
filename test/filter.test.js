@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { filterBooks, countBooks } from "../src/filter.js";
+import { filterBooks, countBooks, filterForNewBook } from "../src/filter.js";
 
 const books = [
   { id: "1", title: "A", author: "x", read: true },
@@ -38,6 +38,13 @@ test("filtering does not change the input", () => {
   const copy = JSON.stringify(books);
   filterBooks(books, "read");
   assert.equal(JSON.stringify(books), copy);
+});
+
+test("filterForNewBook: Read would hide a new unread book, so All; All and Unread stay", () => {
+  const unreadBook = { id: "9", title: "N", author: "q", read: false };
+  assert.equal(filterForNewBook("read", unreadBook), "all");
+  assert.equal(filterForNewBook("unread", unreadBook), "unread");
+  assert.equal(filterForNewBook("all", unreadBook), "all");
 });
 
 import { renderApp, renderFilters } from "../src/render.js";
