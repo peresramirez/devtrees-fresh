@@ -3,7 +3,7 @@
 // other modules. No test imports it. State: {books: Book[], filter: "all" | "read" | "unread"}.
 // update(fn) is the only way to change the books: state.books = fn(state.books), save, redraw.
 import { renderApp } from "./render.js";
-import { addBook, toggleRead } from "./books.js";
+import { addBook, toggleRead, removeBook } from "./books.js";
 import { loadBooks, saveBooks } from "./storage.js";
 
 const state = { books: [], filter: "all" };
@@ -51,6 +51,11 @@ const actions = {
   "toggle-read": (id) => {
     const rows = [...root.list.querySelectorAll("li[data-id]")].map((li) => li.dataset.id);
     update((books) => toggleRead(books, id));
+    restoreFocus(id, rows);
+  },
+  remove: (id) => {
+    const rows = [...root.list.querySelectorAll("li[data-id]")].map((li) => li.dataset.id);
+    update((books) => removeBook(books, id));
     restoreFocus(id, rows);
   },
 };

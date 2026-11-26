@@ -16,3 +16,8 @@ export function addBook(books, input) {
 export function toggleRead(books, id) {
   return books.map((b) => (b.id === id ? { ...b, read: !b.read } : b));
 }
+
+// removeBook(books, id) -> new list without that book; an unknown id changes nothing
+export function removeBook(books, id) {
+  return books.filter((b) => b.id !== id);
+}

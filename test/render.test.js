@@ -27,7 +27,7 @@ test("a title with HTML is written through textContent", () => {
   assert.equal(row.attrs["data-id"], "1");
   assert.equal(row.children[0].textContent, evil);
   assert.equal(row.children[1].textContent, "<b>a</b>");
-  assert.equal(row.children.length, 3); // title, author, read toggle
+  assert.equal(row.children.length, 4); // title, author, read toggle, remove button
 });
 
 test("renderApp draws one row per book, in order", () => {
